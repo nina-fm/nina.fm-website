@@ -81,8 +81,11 @@ describe('getArtwork variants', () => {
     })
   })
 
-  it('should fall back on the other variant when only one exists', () => {
+  it('should show the thumbnail in every size when only the thumbnail exists', () => {
     expect(getArtwork(cover, ORIGIN, { thumbnail }).every((image) => image.src === thumbnail)).toBe(true)
+  })
+
+  it('should show the medium variant in every size when only the medium variant exists', () => {
     expect(getArtwork(cover, ORIGIN, { medium }).every((image) => image.src === medium)).toBe(true)
   })
 
