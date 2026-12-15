@@ -1,5 +1,11 @@
 # nina.fm-website
 
+## 3.0.2
+
+### Patch Changes
+
+- e4dd8c5: fix(install): ouvrir l'app installée en portrait
+
 ## 3.0.1
 
 ### Patch Changes
