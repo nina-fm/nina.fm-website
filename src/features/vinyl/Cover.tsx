@@ -49,7 +49,11 @@ export default function Cover(props: Props) {
         </div>
         <div class="vinyl-face bg-muted absolute size-full rotate-y-180">
           <div class="bg-muted flex size-full items-center justify-center p-16">
-            <img src={props.onAir.cover_url} alt="" class="relative z-10 size-full object-contain" />
+            <img
+              src={props.onAir.cover_medium_url ?? props.onAir.cover_url}
+              alt=""
+              class="relative z-10 size-full object-contain"
+            />
           </div>
           <TurnButton onClick={props.onTurn} />
         </div>

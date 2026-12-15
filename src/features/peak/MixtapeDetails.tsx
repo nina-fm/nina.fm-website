@@ -34,7 +34,7 @@ export default function MixtapeDetails(props: Props) {
       >
         <div class="absolute inset-0 top-14 overflow-x-hidden overflow-y-auto">
           <div class="font-condensed after:from-background absolute top-0 right-2 bottom-5 left-2 flex flex-col gap-3 text-sm after:sticky after:inset-x-0 after:bottom-0 after:z-10 after:min-h-16 after:bg-gradient-to-t after:to-transparent after:content-[''] md:right-10 md:left-5">
-            <Show when={props.onAir?.cover_url}>
+            <Show when={props.onAir?.cover_medium_url ?? props.onAir?.cover_url}>
               {(cover) => (
                 <div class="flex flex-col gap-2">
                   <img src={cover()} alt="" />
