@@ -19,6 +19,8 @@ export function transformMixtapeToMetadata(mixtape: MixtapeMetadataDto | null): 
       start_at: track.startAt,
     })),
     cover_url: mixtape.coverUrl || undefined,
+    cover_thumbnail_url: mixtape.coverThumbnailUrl || undefined,
+    cover_medium_url: mixtape.coverMediumUrl || undefined,
     tags: mixtape.tags.map((tagName, index) => ({
       id: `tag-${index}`,
       name: tagName,

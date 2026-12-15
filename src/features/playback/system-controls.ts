@@ -13,6 +13,10 @@ export interface SystemTrack {
   artist?: string
   /** Pochette, absolue ou relative au site. */
   cover?: string
+  /** Sa miniature (300 px), pour l'écran verrouillé en petit. */
+  coverThumbnail?: string
+  /** Sa variante moyenne (1024 px), pour l'écran verrouillé en grand. */
+  coverMedium?: string
 }
 
 /**
@@ -25,7 +29,9 @@ export function systemMetadata(radio: PlayingRadio, origin: string, track?: Syst
     title: track?.title ?? radio.name,
     artist: track?.artist ?? NAME,
     album: NAME,
-    artwork: getArtwork(track?.cover ?? radio.imageUrl, origin),
+    artwork: track?.cover
+      ? getArtwork(track.cover, origin, { thumbnail: track.coverThumbnail, medium: track.coverMedium })
+      : getArtwork(radio.imageUrl, origin),
   }
 }
 
@@ -40,4 +46,6 @@ export const RECLAIM_AFTER_MS = 1_000
 export const sameTrack = (a?: SystemTrack | null, b?: SystemTrack | null): boolean =>
   (a?.title ?? null) === (b?.title ?? null) &&
   (a?.artist ?? null) === (b?.artist ?? null) &&
-  (a?.cover ?? null) === (b?.cover ?? null)
+  (a?.cover ?? null) === (b?.cover ?? null) &&
+  (a?.coverThumbnail ?? null) === (b?.coverThumbnail ?? null) &&
+  (a?.coverMedium ?? null) === (b?.coverMedium ?? null)

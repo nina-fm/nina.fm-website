@@ -54,6 +54,22 @@ describe('transformMixtapeToMetadata', () => {
     expect(result?.cover_url).toBeUndefined()
   })
 
+  it('should map the cover variants when the API gives them', () => {
+    const result = transformMixtapeToMetadata({
+      ...mockMixtape,
+      coverThumbnailUrl: 'https://example.com/thumb/cover.jpg',
+      coverMediumUrl: 'https://example.com/medium/cover.jpg',
+    })
+    expect(result?.cover_thumbnail_url).toBe('https://example.com/thumb/cover.jpg')
+    expect(result?.cover_medium_url).toBe('https://example.com/medium/cover.jpg')
+  })
+
+  it('should leave the cover variants undefined when null or absent from an older API', () => {
+    const result = transformMixtapeToMetadata({ ...mockMixtape, coverMediumUrl: null })
+    expect(result?.cover_thumbnail_url).toBeUndefined()
+    expect(result?.cover_medium_url).toBeUndefined()
+  })
+
   it('should map tags with generated id and slug', () => {
     const result = transformMixtapeToMetadata(mockMixtape)
     expect(result?.tags?.[0]).toMatchObject({ id: 'tag-0', name: 'Electronic', slug: 'electronic' })

@@ -37,7 +37,7 @@ describe('systemMetadata', () => {
     })
   })
 
-  it('should show the mixtape, its DJs and its cover in every size when one is on air', () => {
+  it('should show the mixtape, its DJs and its cover in every size when one is on air without variants', () => {
     const shown = systemMetadata(nina, ORIGIN, {
       title: 'Sous les tropiques',
       artist: 'Alice & Bob',
@@ -166,18 +166,35 @@ describe('the system controls while listening', () => {
     controls.detachElement()
   })
 
-  it('should show the thumbnail on the lock screen once the cover is found too heavy', async () => {
-    const cover = 'https://api.nina.example/files/images/covers/a1-mix.jpeg'
-    const thumbnail = 'https://api.nina.example/files/images/covers/thumb/a1-mix.jpeg'
-    const size = (url: string) => (url === cover ? '803122' : '7720')
-    vi.stubGlobal('fetch', (url: string) =>
-      Promise.resolve({ ok: true, headers: new Headers({ 'content-length': size(url) }) }),
-    )
-    const { controls, client, shown } = await listening()
+  it('should show the cover variants on the lock screen from the first write, without any request', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    const { controls, client, writes, shown } = await listening()
+    writes.mockClear()
 
-    client.showTrackOnSystem({ title: 'Eternelle', cover })
-    expect(shown()?.artwork?.[0]?.src).toBe(cover)
-    await vi.waitFor(() => expect(shown()?.artwork?.[0]?.src).toBe(thumbnail))
+    client.showTrackOnSystem({
+      title: 'Eternelle',
+      cover: 'https://api.nina.example/files/images/covers/a1-mix.jpeg',
+      coverThumbnail: 'https://api.nina.example/files/images/covers/thumb/a1-mix.jpeg',
+      coverMedium: 'https://api.nina.example/files/images/covers/medium/a1-mix.jpeg',
+    })
+
+    expect(writes).toHaveBeenCalledTimes(1)
+    expect(shown()?.artwork?.[0]?.src).toBe('https://api.nina.example/files/images/covers/thumb/a1-mix.jpeg')
+    expect(shown()?.artwork?.at(-1)?.src).toBe('https://api.nina.example/files/images/covers/medium/a1-mix.jpeg')
+    expect(fetch).not.toHaveBeenCalled()
+    controls.detachElement()
+  })
+
+  it('should rewrite the lock screen when only the medium variant arrives', async () => {
+    const { controls, client, writes } = await listening()
+    const track = { title: 'Eternelle', cover: 'https://api.nina.example/c.jpg' }
+    client.showTrackOnSystem(track)
+    writes.mockClear()
+
+    client.showTrackOnSystem({ ...track, coverMedium: 'https://api.nina.example/medium/c.jpg' })
+
+    expect(writes).toHaveBeenCalledTimes(1)
     controls.detachElement()
   })
 
