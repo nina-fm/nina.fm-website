@@ -1,5 +1,11 @@
 # nina.fm-website
 
+## 3.1.0
+
+### Minor Changes
+
+- 8744e29: feat(playback): déclarer la miniature et la variante moyenne de l'API à l'écran verrouillé
+
 ## 3.0.2
 
 ### Patch Changes
