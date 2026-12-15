@@ -1,5 +1,11 @@
 # nina.fm-website
 
+## 3.1.1
+
+### Patch Changes
+
+- 8747fa5: feat(covers): afficher la variante 1024 px de la pochette dans Vinyl et Peak, l'original en repli
+
 ## 3.1.0
 
 ### Minor Changes
