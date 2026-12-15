@@ -1,12 +1,6 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import {
-  COVER_ARTWORK_SIZES,
-  DEFAULT_ARTWORK_FILENAME,
-  DEFAULT_ARTWORK_SIZES,
-  getArtwork,
-  thumbnailOf,
-} from './artwork.ts'
+import { COVER_ARTWORK_SIZES, DEFAULT_ARTWORK_FILENAME, DEFAULT_ARTWORK_SIZES, getArtwork } from './artwork.ts'
 
 const ORIGIN = 'https://nina.fm'
 
@@ -70,6 +64,39 @@ describe('getArtwork', () => {
   })
 })
 
+describe('getArtwork variants', () => {
+  const cover = 'https://api.nina.fm/files/images/covers/mix.jpg'
+  const thumbnail = 'https://api.nina.fm/files/images/covers/thumb/mix.jpg'
+  const medium = 'https://api.nina.fm/files/images/covers/medium/mix.png'
+  const srcBySize = (artwork: MediaImage[]) => Object.fromEntries(artwork.map((image) => [image.sizes, image.src]))
+
+  it('should show the thumbnail in small sizes and the medium variant in large ones when both exist', () => {
+    expect(srcBySize(getArtwork(cover, ORIGIN, { thumbnail, medium }))).toEqual({
+      '96x96': thumbnail,
+      '128x128': thumbnail,
+      '192x192': thumbnail,
+      '256x256': thumbnail,
+      '384x384': medium,
+      '512x512': medium,
+    })
+  })
+
+  it('should fall back on the other variant when only one exists', () => {
+    expect(getArtwork(cover, ORIGIN, { thumbnail }).every((image) => image.src === thumbnail)).toBe(true)
+    expect(getArtwork(cover, ORIGIN, { medium }).every((image) => image.src === medium)).toBe(true)
+  })
+
+  it('should give each variant the type of its own extension', () => {
+    const artwork = getArtwork(cover, ORIGIN, { thumbnail, medium })
+    expect(artwork.find((image) => image.sizes === '96x96')?.type).toBe('image/jpeg')
+    expect(artwork.find((image) => image.sizes === '512x512')?.type).toBe('image/png')
+  })
+
+  it('should keep the Nina.fm logo when there is no cover, whatever the variants', () => {
+    expect(getArtwork(undefined, ORIGIN, { thumbnail, medium })).toEqual(LOGO)
+  })
+})
+
 describe('getArtwork type', () => {
   it('should read the extension before the query string', () => {
     const result = getArtwork('https://api.nina.fm/covers/mix.webp?v=2', ORIGIN)
@@ -79,18 +106,5 @@ describe('getArtwork type', () => {
   it('should read an upper-case extension', () => {
     const result = getArtwork('https://api.nina.fm/covers/MIX.JPEG', ORIGIN)
     result.forEach((entry) => expect(entry.type).toBe('image/jpeg'))
-  })
-})
-
-describe('thumbnailOf', () => {
-  it('should point to the thumbnail the API stores next to an image', () => {
-    expect(thumbnailOf('https://api.nina.fm/files/images/covers/a1-mix.jpeg')).toBe(
-      'https://api.nina.fm/files/images/covers/thumb/a1-mix.jpeg',
-    )
-  })
-
-  it('should find nothing when the URL is not an API image, or already a thumbnail', () => {
-    expect(thumbnailOf('https://nina.fm/maskable_icon_x512.png')).toBeNull()
-    expect(thumbnailOf('https://api.nina.fm/files/images/covers/thumb/a1-mix.jpeg')).toBeNull()
   })
 })

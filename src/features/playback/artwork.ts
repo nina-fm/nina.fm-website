@@ -29,18 +29,30 @@ function imageType(src: string): string {
   return (extension && IMAGE_TYPES[extension]) ?? 'image/png'
 }
 
-export const COVER_ARTWORK_SIZES = ['96x96', '128x128', '192x192', '256x256', '384x384', '512x512']
+/** Tailles où l'écran verrouillé montre la pochette en petit, puis en grand. */
+const SMALL_COVER_SIZES = [96, 128, 192, 256]
+const LARGE_COVER_SIZES = [384, 512]
+export const COVER_ARTWORK_SIZES = [...SMALL_COVER_SIZES, ...LARGE_COVER_SIZES].map((size) => `${size}x${size}`)
+
+/** Les variantes que l'API range à côté de la pochette (nina-fm/nina.fm-api#82). */
+export interface CoverVariants {
+  /** 300 px au plus grand côté. */
+  thumbnail?: string
+  /** 1024 px au plus grand côté. */
+  medium?: string
+}
 
 /**
- * Retourne un tableau d'artwork MediaSession avec plusieurs tailles déclarées.
- * Les head units (voiture, etc.) sélectionnent la taille la plus adaptée.
- * Pour les covers de taille inconnue, on déclare plusieurs entrées
- * pointant vers la même URL — c'est la pratique recommandée MediaSession.
+ * Retourne un tableau d'artwork MediaSession, une entrée par taille. La miniature
+ * sert les petites tailles et la variante moyenne les grandes, chacune à défaut
+ * de l'autre, l'original à défaut des deux : l'iPhone n'affiche pas une photo en
+ * pleine résolution à l'écran verrouillé (website#92), mais ses variantes, si.
  *
  * @param filepath - URL de la cover (optionnelle, repli sur le logo Nina.fm)
  * @param origin   - window.location.origin, passé explicitement pour la testabilité
+ * @param variants - miniature et variante moyenne de la cover, quand l'API les donne
  */
-export function getArtwork(filepath: unknown, origin: string): MediaImage[] {
+export function getArtwork(filepath: unknown, origin: string, variants: CoverVariants = {}): MediaImage[] {
   const raw = typeof filepath === 'string' ? filepath : ''
   if (!raw || raw === DEFAULT_ARTWORK_FILENAME) {
     return DEFAULT_ARTWORK_SIZES.map((size) => ({
@@ -49,26 +61,14 @@ export function getArtwork(filepath: unknown, origin: string): MediaImage[] {
       type: 'image/png',
     }))
   }
-  const src = raw.startsWith('/') ? `${origin}${raw}` : raw
-  const type = imageType(src)
-  return COVER_ARTWORK_SIZES.map((sizes) => ({ src, sizes, type }))
-}
-
-/**
- * Poids au-delà duquel une pochette est remplacée par sa miniature sur l'écran
- * verrouillé (`cover.client.ts`). L'iPhone n'y affiche pas une photo de 3024 × 4032
- * (785 ko) au lancement ni en grand, mais sa miniature de 300 px partout (mesuré,
- * website#92). Seuil prudent : la limite d'iOS tient plutôt aux pixels qu'au poids.
- */
-export const COVER_MAX_BYTES = 300 * 1024
-
-/**
- * La miniature de 300 px que l'API range à côté de chaque image
- * (`files/images/<dossier>/thumb/<fichier>`), ou `null` pour une autre URL. Une
- * convention de stockage : en attendant que le flux la donne (nina-fm/nina.fm-api#82),
- * elle n'est servie qu'après avoir vérifié qu'elle existe.
- */
-export function thumbnailOf(src: string): string | null {
-  const match = /^(https?:\/\/[^/]+\/files\/images\/[^/]+\/)(?!thumb\/)([^/?#]+)$/.exec(src)
-  return match ? `${match[1]}thumb/${match[2]}` : null
+  const image = (url: string, size: number): MediaImage => {
+    const src = url.startsWith('/') ? `${origin}${url}` : url
+    return { src, sizes: `${size}x${size}`, type: imageType(src) }
+  }
+  const small = variants.thumbnail ?? variants.medium ?? raw
+  const large = variants.medium ?? variants.thumbnail ?? raw
+  return [
+    ...SMALL_COVER_SIZES.map((size) => image(small, size)),
+    ...LARGE_COVER_SIZES.map((size) => image(large, size)),
+  ]
 }

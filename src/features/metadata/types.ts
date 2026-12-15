@@ -18,6 +18,10 @@ export interface MixtapeMetadataDto {
   slug: string
   year: number
   coverUrl: string | null
+  /** Miniature de 300 px ; absente d'une API antérieure à nina-fm/nina.fm-api#82. */
+  coverThumbnailUrl?: string | null
+  /** Variante de 1024 px, `null` tant que l'API ne l'a pas générée. */
+  coverMediumUrl?: string | null
   tracks: ParsedTrack[]
   djs: string[]
   tags: string[]
@@ -76,5 +80,7 @@ export interface Metadata {
   tracks?: Track[]
   tracks_text?: string
   cover_url?: string
+  cover_thumbnail_url?: string
+  cover_medium_url?: string
   tags?: Tag[]
 }

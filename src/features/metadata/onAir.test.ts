@@ -48,6 +48,34 @@ describe('systemTrackOf', () => {
     })
   })
 
+  it('should pass the cover variants on when the API gives them', () => {
+    const { metadata } = onAirFrom({
+      type: 'mixtape',
+      mixtape: createMockMixtape({
+        coverThumbnailUrl: 'https://api.nina.fm/covers/thumb/m1.jpg',
+        coverMediumUrl: 'https://api.nina.fm/covers/medium/m1.jpg',
+      }),
+    })
+
+    expect(systemTrackOf(metadata)).toMatchObject({
+      cover: 'https://api.nina.fm/covers/m1.jpg',
+      coverThumbnail: 'https://api.nina.fm/covers/thumb/m1.jpg',
+      coverMedium: 'https://api.nina.fm/covers/medium/m1.jpg',
+    })
+  })
+
+  it('should leave out a variant the API has not generated yet', () => {
+    const { metadata } = onAirFrom({
+      type: 'mixtape',
+      mixtape: createMockMixtape({
+        coverThumbnailUrl: 'https://api.nina.fm/covers/thumb/m1.jpg',
+        coverMediumUrl: null,
+      }),
+    })
+
+    expect(systemTrackOf(metadata)).not.toHaveProperty('coverMedium')
+  })
+
   it('should leave out what is unknown when the mixtape has no cover nor DJ', () => {
     const { metadata } = onAirFrom({ type: 'mixtape', mixtape: createMockMixtape({ coverUrl: null, djs: [] }) })
 

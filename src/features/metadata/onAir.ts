@@ -39,6 +39,8 @@ export function systemTrackOf(metadata: Metadata | null): SystemTrack | null {
     title: metadata.name,
     ...(metadata.authors_text ? { artist: metadata.authors_text } : {}),
     ...(metadata.cover_url ? { cover: metadata.cover_url } : {}),
+    ...(metadata.cover_thumbnail_url ? { coverThumbnail: metadata.cover_thumbnail_url } : {}),
+    ...(metadata.cover_medium_url ? { coverMedium: metadata.cover_medium_url } : {}),
   }
 }
 
