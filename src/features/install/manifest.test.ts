@@ -11,6 +11,10 @@ describe('manifest', () => {
     expect(manifest(undefined).short_name).toBe('Nina.fm staging')
   })
 
+  it('should open the installed app in portrait when launched', () => {
+    expect(manifest('production').orientation).toBe('portrait')
+  })
+
   it('should declare every icon size for both purposes', () => {
     const icons = manifest('production').icons
     expect(icons).toHaveLength(14)
