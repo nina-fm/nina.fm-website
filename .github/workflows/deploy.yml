@@ -53,7 +53,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout du tag
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.versioning.outputs.version }}
           sparse-checkout: CHANGELOG.md
@@ -63,7 +63,7 @@ jobs:
       - name: Create GitHub Release
         id: release
         continue-on-error: true
-        uses: softprops/action-gh-release@v3.0.3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ needs.versioning.outputs.version }}
           name: Release ${{ needs.versioning.outputs.version }}

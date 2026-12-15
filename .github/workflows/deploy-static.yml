@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout de la config de déploiement
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             .nvmrc
@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
 
       - name: Récupérer dist/
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist-${{ inputs.environment }}
           path: dist
@@ -100,7 +100,7 @@ jobs:
           done
 
       - name: Copier le site sur le serveur
-        uses: appleboy/scp-action@v1.0.0
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
@@ -109,7 +109,7 @@ jobs:
           target: ${{ inputs.base-dir }}/incoming
 
       - name: Basculer le site
-        uses: appleboy/ssh-action@v1.2.5
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           BASE: ${{ inputs.base-dir }}
           SUBDIR: ${{ inputs.site-subdir }}
@@ -197,7 +197,7 @@ jobs:
             docker stats --no-stream --format 'Mémoire : {{.MemUsage}}' "$CONTAINER"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
